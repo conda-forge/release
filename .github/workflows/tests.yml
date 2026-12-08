@@ -33,22 +33,6 @@ jobs:
           GH_TOKEN: ${{ secrets.CF_ADMIN_GITHUB_TOKEN }}
           PR_NUM: ${{ steps.update.outputs.pull-request-number }}
 
-      # - name: checkout fork
-      #   uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      #   with:
-      #     repository: conda-forge-admin/cf-autotick-bot-test-package-feedstock
-      #     path: cf-autotick-bot-test-package-feedstock
-      #     token: ${{ secrets.CF_ADMIN_GITHUB_TOKEN }}
-      #     persist-credentials: false
-
-      # - name: delete pr branch
-      #   run: |
-      #     pushd cf-autotick-bot-test-package-feedstock
-      #     git push origin --delete conda-forge-admin/update-feedstock-version
-      #     popd
-      #   env:
-      #     GH_TOKEN: ${{ secrets.CF_ADMIN_GITHUB_TOKEN }}
-
   tests-with-two-tokens:
     runs-on: ubuntu-latest
     name: tests with two tokens
@@ -72,20 +56,3 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.CF_ADMIN_GITHUB_TOKEN }}
           PR_NUM: ${{ steps.update.outputs.pull-request-number }}
-
-      # - name: checkout fork
-      #   uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      #   with:
-      #     repository: conda-forge-admin/cf-autotick-bot-test-package-feedstock
-      #     path: cf-autotick-bot-test-package-feedstock
-      #     token: ${{ secrets.CF_ADMIN_GITHUB_TOKEN }}
-      #     persist-credentials: false
-
-      # - name: delete pr branch
-      #   run: |
-      #     pushd cf-autotick-bot-test-package-feedstock
-      #     git push origin --delete conda-forge-admin/update-feedstock-version
-      #     popd
-      #   env:
-      #     GH_TOKEN: ${{ secrets.CF_ADMIN_GITHUB_TOKEN }}
-
