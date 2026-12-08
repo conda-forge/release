@@ -10,6 +10,8 @@ concurrency:
   group: cf-autotick-bot-test-package-feedstock
   cancel-in-progress: false
 
+permissions: {}
+
 jobs:
   tests:
     runs-on: ubuntu-latest
