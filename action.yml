@@ -86,7 +86,7 @@ runs:
         generate-run-shell: false
 
     - name: checkout feedstock
-      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       with:
         repository: conda-forge/${{ inputs.feedstock }}
         ref: ${{ inputs.feedstock-branch }}
@@ -97,7 +97,7 @@ runs:
     - name: updating version to ${{ inputs.version }}
       shell: bash -leo pipefail {0}
       run: |
-        # update version to ${{ inputs.version }}
+        # update version
         python "${GITHUB_ACTION_PATH}/update_version.py" \
           update-version \
           "${INPUT_FEEDSTOCK}" \
@@ -132,7 +132,7 @@ runs:
 
     - name: create the pull request
       id: pr
-      uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1
+      uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1  # v8.1.3
       with:
         token: ${{ inputs.github-token }}
         branch-token: ${{ case(inputs.github-token-for-fork == '', inputs.github-token, inputs.github-token-for-fork) }}
