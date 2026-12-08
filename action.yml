@@ -153,12 +153,13 @@ runs:
       shell: bash -leo pipefail {0}
       run: |
         # automerge
-        gh pr edit '${{ steps.pr.outputs.pull-request-number }}' \
+        gh pr edit "${PR_NUM}" \
           --repo "conda-forge/${INPUT_FEEDSTOCK}" \
           --add-label 'automerge'
       env:
         GH_TOKEN: ${{ inputs.github-token }}
         INPUT_FEEDSTOCK: ${{ inputs.feedstock }}
+        PR_NUM: ${{ steps.pr.outputs.pull-request-number }}
 
     - name: cleanup feedstock
       if: always()
