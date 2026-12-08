@@ -49,7 +49,7 @@ runs:
           login=''
         fi
         if [[ "${login}" == "" || "${login}" == "null" ]]; then
-          login='${{ github.actor }}'
+          login="${GITHUB_ACTOR}"
         fi
 
         user_id=$(gh api user --jq '.id' || echo '')
@@ -57,7 +57,7 @@ runs:
           user_id=''
         fi
         if [[ "${user_id}" == "" || "${user_id}" == "null" ]]; then
-          user_id='${{ github.actor_id }}'
+          user_id="${GITHUB_ACTOR_ID}"
         fi
         user_id="${user_id}+"
 
@@ -92,37 +92,43 @@ runs:
         ref: ${{ inputs.feedstock-branch }}
         path: ${{ github.workspace }}/${{ inputs.feedstock }}
         token: ${{ inputs.github-token }}
+        persist-credentials: false
 
     - name: updating version to ${{ inputs.version }}
       shell: bash -leo pipefail {0}
       run: |
         # update version to ${{ inputs.version }}
-        python ${{ github.action_path }}/update_version.py \
+        python "${GITHUB_ACTION_PATH}/update_version.py" \
           update-version \
-          '${{ inputs.feedstock }}' \
-          '${{ inputs.version }}'
+          "${INPUT_FEEDSTOCK}" \
+          "${INPUT_VERSION}"
       env:
         GH_TOKEN: ${{ inputs.github-token }}
+        INPUT_FEEDSTOCK: ${{ inputs.feedstock }}
+        INPUT_VERSION: ${{ inputs.version }}
 
     - name: rerendering feedstock
       shell: bash -leo pipefail {0}
       run: |
         # rerendering feedstock
-        python ${{ github.action_path }}/update_version.py \
+        python "${GITHUB_ACTION_PATH}/update_version.py" \
           rerender \
-          '${{ inputs.feedstock }}' \
-          '${{ inputs.version }}'
+          "${INPUT_FEEDSTOCK}" \
+          "${INPUT_VERSION}"
       env:
         GH_TOKEN: ${{ inputs.github-token }}
+        INPUT_FEEDSTOCK: ${{ inputs.feedstock }}
+        INPUT_VERSION: ${{ inputs.version }}
 
     - name: create fork (if needed)
       if: ${{ inputs.github-token-for-fork == '' }}
       shell: bash -leo pipefail {0}
       run: |
         # create fork (if needed)
-        gh repo fork conda-forge/${{ inputs.feedstock }} --clone=false
+        gh repo fork "conda-forge/${INPUT_FEEDSTOCK}" --clone=false
       env:
         GH_TOKEN: ${{ inputs.github-token }}
+        INPUT_FEEDSTOCK: ${{ inputs.feedstock }}
 
     - name: create the pull request
       id: pr
@@ -148,13 +154,16 @@ runs:
       run: |
         # automerge
         gh pr edit '${{ steps.pr.outputs.pull-request-number }}' \
-          --repo 'conda-forge/${{ inputs.feedstock }}' \
+          --repo "conda-forge/${INPUT_FEEDSTOCK}" \
           --add-label 'automerge'
       env:
         GH_TOKEN: ${{ inputs.github-token }}
+        INPUT_FEEDSTOCK: ${{ inputs.feedstock }}
 
     - name: cleanup feedstock
       if: always()
       shell: bash -leo pipefail {0}
       run: |
-        rm -rf ${{ github.workspace }}/${{ inputs.feedstock }}
+        rm -rf "${GITHUB_WORKSPACE}/${INPUT_FEEDSTOCK}"
+      env:
+        INPUT_FEEDSTOCK: ${{ inputs.feedstock }}
