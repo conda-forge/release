@@ -19,6 +19,8 @@ jobs:
     steps:
       - name: checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
 
       - name: test the script against a stand-in endpoint
         run: |
@@ -84,8 +86,7 @@ jobs:
     needs: tests-with-two-tokens
     permissions:
       contents: read
-      # the test feedstock lists this workflow under trusted_publishers
-      id-token: write
+      id-token: write  # the test feedstock lists this workflow under trusted_publishers
     steps:
       - name: update feedstock version
         id: update
