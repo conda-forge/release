@@ -10,6 +10,8 @@ concurrency:
   group: cf-autotick-bot-test-package-feedstock
   cancel-in-progress: false
 
+permissions: {}
+
 jobs:
   trusted-publish-script:
     runs-on: ubuntu-latest
@@ -44,24 +46,11 @@ jobs:
       - name: close pr
         run: |
           gh pr close \
-          https://github.com/conda-forge/cf-autotick-bot-test-package-feedstock/pull/${{ steps.update.outputs.pull-request-number }}
+          "https://github.com/conda-forge/cf-autotick-bot-test-package-feedstock/pull/${PR_NUM}" \
+          --delete-branch
         env:
           GH_TOKEN: ${{ secrets.CF_ADMIN_GITHUB_TOKEN }}
-
-      - name: checkout fork
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          repository: conda-forge-admin/cf-autotick-bot-test-package-feedstock
-          path: cf-autotick-bot-test-package-feedstock
-          token: ${{ secrets.CF_ADMIN_GITHUB_TOKEN }}
-
-      - name: delete pr branch
-        run: |
-          pushd cf-autotick-bot-test-package-feedstock
-          git push origin --delete conda-forge-admin/update-feedstock-version
-          popd
-        env:
-          GH_TOKEN: ${{ secrets.CF_ADMIN_GITHUB_TOKEN }}
+          PR_NUM: ${{ steps.update.outputs.pull-request-number }}
 
   tests-with-two-tokens:
     if: ${{ !github.event.pull_request.head.repo.fork }}
@@ -82,24 +71,11 @@ jobs:
       - name: close pr
         run: |
           gh pr close \
-          https://github.com/conda-forge/cf-autotick-bot-test-package-feedstock/pull/${{ steps.update.outputs.pull-request-number }}
+          "https://github.com/conda-forge/cf-autotick-bot-test-package-feedstock/pull/${PR_NUM}" \
+          --delete-branch
         env:
           GH_TOKEN: ${{ secrets.CF_ADMIN_GITHUB_TOKEN }}
-
-      - name: checkout fork
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          repository: conda-forge-admin/cf-autotick-bot-test-package-feedstock
-          path: cf-autotick-bot-test-package-feedstock
-          token: ${{ secrets.CF_ADMIN_GITHUB_TOKEN }}
-
-      - name: delete pr branch
-        run: |
-          pushd cf-autotick-bot-test-package-feedstock
-          git push origin --delete conda-forge-admin/update-feedstock-version
-          popd
-        env:
-          GH_TOKEN: ${{ secrets.CF_ADMIN_GITHUB_TOKEN }}
+          PR_NUM: ${{ steps.update.outputs.pull-request-number }}
 
   tests-trusted-publishing:
     if: ${{ !github.event.pull_request.head.repo.fork }}
@@ -122,6 +98,7 @@ jobs:
         if: always() && steps.update.outputs.pull-request-number != ''
         run: |
           gh pr close --delete-branch \
-          https://github.com/conda-forge/cf-autotick-bot-test-package-feedstock/pull/${{ steps.update.outputs.pull-request-number }}
+          "https://github.com/conda-forge/cf-autotick-bot-test-package-feedstock/pull/${PR_NUM}"
         env:
           GH_TOKEN: ${{ secrets.CF_ADMIN_GITHUB_TOKEN }}
+          PR_NUM: ${{ steps.update.outputs.pull-request-number }}          
